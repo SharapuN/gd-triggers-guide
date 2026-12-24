@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Гайд по триггерам Geometry Dash</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0f1115;
+      color: #e8eaed;
+      line-height: 1.6;
+    }
+    header {
+      padding: 40px 20px 20px;
+      max-width: 960px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+    header p { color: #9aa0a6; margin: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: block;
+      padding: 20px;
+      border-radius: 14px;
+      background: #1a1d24;
+      border: 1px solid #2a2f3a;
+      color: inherit;
+      text-decoration: none;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #4c8bf5;
+      background: #1f2430;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .category {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #2a2f3a;
+      color: #9aa0a6;
+      font-size: .75rem;
+    }
+    .card p { margin: 0; color: #c4c7cc; font-size: .92rem; }
+    .back { display: inline-block; margin-bottom: 18px; color: #4c8bf5; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    .detail {
+      background: #1a1d24;
+      border: 1px solid #2a2f3a;
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .detail h2 { margin-top: 0; }
+    .detail ul { padding-left: 20px; }
+    .detail li { margin-bottom: 6px; color: #c4c7cc; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="title">Триггеры Geometry Dash</h1>
+  <p id="subtitle">Кликните по триггеру, чтобы открыть описание</p>
+</header>
+
+<main id="app"></main>
+
+<script>
+  // ==== ДАННЫЕ О ТРИГГЕРАХ: только Move и Color ====
+  const TRIGGERS = {
+    move: {
+      name: "Move",
+      category: "",
+      description: "Перемещает объекты по координатам X и Y.",
+      details: [
+        "Target Group ID — выбор группы объектов для перемещения",
+        "Move X/Y — перемещение выделенных объектов по оси X и Y соответственно (1 клетка = 10)",
+        "Для Move X/Y: Player — перемещение за игроком, Camera — перемещение за камерой",
+        "Move Time — длительность движения",
+        "Easing — тип плавности"
+      ]
+    },
+    color: {
+      name: "Color",
+      category: "",
+      description: "Меняет цвета объектов, фона, пола и других элементов",
+      details: [
+        "Select Color — выбор цвета",
+        "Color ID — выбор группы объектов",
+        "Fade Time — время, за которое выбранные объекты поменяют цвет",
+        "Opacity — коэффициент прозрачности выделенных объектов",
+        "Blending — после действия триггера оставляет видным у выделенных объектов только контур",
+        "Player Color 1/2 — использует 1 или 2 цвет игрока"
+      ]
+    }
+  };
+
+  // ==== ЛОГИКА ====
+  const app = document.getElementById("app");
+  const titleEl = document.getElementById("title");
+  const subtitleEl = document.getElementById("subtitle");
+
+  // Читаем ?id=... из адресной строки
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+
+  if (id && TRIGGERS[id]) {
+    // --- Страница одного триггера ---
+    const t = TRIGGERS[id];
+    document.title = t.name + " — Гайд Geometry Dash";
+    titleEl.textContent = t.name;
+    subtitleEl.innerHTML = '<a class="back" href="?">&larr; Все триггеры</a>';
+
+                                                const list = (t.details || []).map(d => "<li>" + d + "</li>").join("");
+    app.innerHTML =
+      '<div class="detail">' +
+        '<h2>Описание</h2>' +
+        '<p>' + t.description + '</p>' +
+        (list ? '<h2>Параметры</h2><ul>' + list + '</ul>' : '') +
+      '</div>';
+  } else if (id) {
+    // --- Триггер не найден ---
+    titleEl.textContent = "Триггер не найден";
+    subtitleEl.innerHTML = '<a class="back" href="?">&larr; Все триггеры</a>';
+    app.innerHTML = '<div class="detail"><p>Триггер с id «' + id + '» не найден.</p></div>';
+  } else {
+    // --- Главная: список всех триггеров ---
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const key in TRIGGERS) {
+      const t = TRIGGERS[key];
+      const card = document.createElement("a");
+      card.className = "card";
+      card.href = "?id=" + encodeURIComponent(key);
+      card.innerHTML =
+        "<h2>" + t.name + "</h2>" +
+        '<span class="category">' + (t.category || "") + "</span>" +
+        "<p>" + (t.description || "") + "</p>";
+      grid.appendChild(card);
+    }
+    app.appendChild(grid);
+  }
+</script>
+
+</body>
+</html>
